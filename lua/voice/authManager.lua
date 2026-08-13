@@ -18,11 +18,35 @@ local tokenSchema = {
     max_players = "number",
     min_update_interval = "number",
     audio_channels = "number",
+    audio_effects = "?boolean",
+    doppler_scale = "?number",
     theme = "?table",
     iat = "number"
 }
 
 -- Helpers
+local function readBoolOption(section, sectionName, key)
+    local value = section and section[key]
+    if value == nil then return false end
+
+    if type(value) ~= "boolean" then
+        logger.warning("Invalid '" .. sectionName .. "." .. key .. "' value in the config file: expected a boolean, got " .. type(value) .. ". Defaulting to false.")
+        return false
+    end
+    return value
+end
+
+local function readScaleOption(section, sectionName, key)
+    local value = section and section[key]
+    if value == nil then return 1 end
+
+    if type(value) ~= "number" or value ~= value or value < 0 or value > 10 then
+        logger.warning("Invalid '" .. sectionName .. "." .. key .. "' value in the config file: expected a number between 0 and 10, got " .. tostring(value) .. ". Defaulting to 1.")
+        return 1
+    end
+    return value
+end
+
 local function isValidUUIDv4(uuid)
     if type(uuid) ~= "string" or #uuid ~= 36 then return false end
     local pattern = "^%x%x%x%x%x%x%x%x%-%x%x%x%x%-4%x%x%x%-[89abAB]%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$"
@@ -123,16 +147,29 @@ local function auth(serverKey)
         logger.error(logger.format("Invalid distance configuration. Please check your config file.", "red"))
         return false
     end
+    local enableAudioEffects = readBoolOption(config.audio, "audio", "enable_effects")
+    local hideDistance = readBoolOption(config.distance, "distance", "hide_distance")
+    local dopplerScale = readScaleOption(config.audio, "audio", "doppler_scale")
+
     local success, response, code = http.post("http://" .. usedAuthServer .. "/auth", headers, {
         min_distance = config.distance.min, max_distance = config.distance.max,
+        enable_audio_effects = enableAudioEffects,
+        hide_distance = hideDistance,
+        doppler_scale = dopplerScale,
         servers_ping = serversPing
     })
     if success and type(response) == "table" and jwt.isValid(response.token) then
         local payload = jwt.parse(response.token).payload
-        if not payload or not schemaUtils.validateObject(payload, tokenSchema) then
-            logger.error(logger.format("Authentication failed: invalid token payload.", "red"))
+        local validPayload, payloadErr = schemaUtils.validateObject(payload, tokenSchema)
+        if not validPayload then
+            logger.error(logger.format("Authentication failed: invalid token payload (" .. tostring(payloadErr) .. ").", "red"))
             return false
         end
+
+        if enableAudioEffects and payload.audio_effects == false then
+            logger.warning(logger.format("Audio effects are enabled in your config, but your server key is not eligible for them. They will stay disabled.", "yellow"))
+        end
+
         logger.info("Authentication successful, connected to: " .. logger.format(payload.url, "purple"))
         authToken = response.token
         serverInfos = payload

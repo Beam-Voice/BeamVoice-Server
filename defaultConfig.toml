@@ -1,7 +1,15 @@
 # This is the BeamVoice config file.
-key = "change-me"
+key = "change-me" # Your BeamVoice key. You can get one at https://beamvoice.net
 debug = false
 
 [distance]
 min = 30 # Distance at which the volume starts to fade
 max = 100 # Distance at which you stop hearing others
+hide_distance = false # Whether to hide the distance or not in the website page
+
+[audio]
+enable_effects = false # Whether to enable the environmental audio effects (doppler, reverb, occlusion). Only available with an eligible key
+doppler_scale = 1.0 # Multiplier on the Doppler effect intensity (0 to 10). 1.0 = the default tuning, 0 = no pitch shift at all, higher values exaggerate the effect. Needs enable_effects to be active
+
+[nametags]
+speaking_colors = true # Whether player nametags get colored while they are speaking (green = proximity, blue = group)

@@ -2,6 +2,7 @@ local http = require("http")
 
 local authManager = require("voice.authManager")
 local positionsManager = require("voice.positionsManager")
+local speakingManager = require("voice.speakingManager")
 local inputManager = require("voice.inputManager")
 local persistentHttp = require("impl.persistentHttp")
 local setTimeout = require("impl.setTimeout")
@@ -63,15 +64,16 @@ local function logoutAudioNode()
     return false
 end
 
-local function disableAudioManager()
-    logger.warning("Disabling Audio Manager due to previous errors...")
-    MP.SendChatMessage(-1, messagePrefix .. "^cVoice chat has been temporarily disabled due to issues.")
+local function disableAudioManager(logMessage, chatMessage)
+    logger.warning(logMessage or "Disabling Audio Manager due to previous errors...")
+    MP.SendChatMessage(-1, messagePrefix .. "^c" .. (chatMessage or "Voice chat has been temporarily disabled due to issues."))
     MP.CancelEventTimer("BeamVoicePositionUpdateTimer")
     if positionsHttpClient then
         positionsHttpClient:close()
         positionsHttpClient = nil
     end
     positionsManager.clearPositions()
+    speakingManager.clear()
     loggedIn = false
     return true
 end
@@ -118,6 +120,7 @@ end
 local function removePlayer(player_id)
     if not positionsManager.existsPlayer(player_id) then return false end
     positionsManager.removePlayer(player_id)
+    speakingManager.removePlayer(player_id)
 
     if not loggedIn then return false end
 
@@ -195,6 +198,10 @@ function BeamVoicePositionUpdateTimerHandler()
         positions = positionsManager.getPositions()
     })
 
+    if success and type(response) == "table" then
+        speakingManager.update(response.speaking)
+    end
+
     if not success then
         if code == 429 then
             logger.debug("Rate limited by the audio node (" .. (response.retry_after_ms or "?") .. "ms too early), skipping this update")
@@ -213,6 +220,7 @@ function BeamVoicePositionUpdateTimerHandler()
             logger.error(logger.format("Failed to send positions data to the audio node (Not authenticated, retrying to authenticate...)", "red"))
             loggedIn = false
             positionsManager.clearPositions()
+            speakingManager.clear()
             MP.SendChatMessage(-1, messagePrefix .. "^cVoice chat has been temporarily disabled due to issues. Should be back shortly...")
             setTimeout(30 * 1000, function()
                 if loggedIn then return end

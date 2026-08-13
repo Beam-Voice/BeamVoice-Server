@@ -384,7 +384,7 @@ TOML.parse = function(toml, options)
 
 		skipWhitespace()
 		if char() == "#" then
-			while(not char():match(nl)) do
+			while(bounds() and not char():match(nl)) do
 				step()
 			end
 		end
@@ -417,7 +417,7 @@ TOML.parse = function(toml, options)
 
 		-- skip comments and whitespace
 		if char() == "#" then
-			while(not char():match(nl)) do
+			while(bounds() and not char():match(nl)) do
 				step()
 			end
 		end

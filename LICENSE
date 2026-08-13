@@ -1,0 +1,69 @@
+BeamVoice Server - Proprietary Software License
+
+Copyright © 2026 Quentin "Neptnium" Ritzler ("Licensor"). All rights reserved.
+
+This license governs the BeamVoice server plugin, including its source code,
+its packaged forms, its configuration templates, and accompanying
+documentation (together, the "Software").
+
+1. LIMITED GRANT - SERVER OPERATORS
+   Licensor grants operators of BeamMP-compatible game servers a personal,
+   non-exclusive, non-transferable, revocable, royalty-free right to download,
+   install, configure, and run the Software, in unmodified form only (editing
+   the provided configuration files is permitted), for the sole purpose of
+   operating BeamVoice voice chat on their own server(s). Access to the voice
+   functionality provided by the Software must be made available to players
+   free of charge.
+
+2. COMMERCIAL RIGHTS RESERVED
+   The right to sell, rent, sublicense, or otherwise monetize the Software -
+   including selling access to it, placing it or the functionality it provides
+   behind a paywall or paid membership, or bundling it with paid products or
+   services - is reserved exclusively to Licensor. No third party may charge
+   any fee for the Software or for access to it.
+
+3. PROHIBITED USES
+   Except as expressly permitted above or by mandatory provisions of
+   applicable law, you may not:
+   (a) copy, redistribute, re-upload, or mirror the Software, in whole or in
+       part, outside the channel described in Section 1 (including to mod
+       repositories, launchers, or file-hosting services);
+   (b) modify, adapt, translate, or create derivative works of the Software;
+   (c) use the Software, its source code, or any portion, structure, or design
+       thereof as a basis, template, or reference for developing software that
+       replicates or substantially reproduces the Software or its
+       functionality (a "replica");
+   (d) reverse engineer, decompile, or disassemble the Software, except to the
+       extent such acts cannot be excluded by applicable law;
+   (e) remove or alter copyright, license, or attribution notices.
+
+4. SOURCE AVAILABILITY IS NOT OPEN SOURCE
+   The source code is published for transparency and security review only.
+   Publication grants no rights beyond Section 1. Platform features of the
+   hosting service (such as viewing or forking on GitHub) confer only the
+   on-platform rights granted by that service's terms, and no further license.
+
+5. TERMINATION
+   This license terminates automatically upon any breach. Upon termination you
+   must cease all use and destroy all copies of the Software in your
+   possession. Sections 2 through 8 survive termination.
+
+6. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL
+   LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM
+   THE SOFTWARE OR ITS USE, TO THE MAXIMUM EXTENT PERMITTED BY LAW.
+
+7. RESERVATION AND SEVERABILITY
+   All rights not expressly granted herein are reserved by Licensor. If any
+   provision of this license is held unenforceable, the remaining provisions
+   remain in full force and effect.
+
+8. PERMISSIONS
+   For any permission beyond this license (redistribution, modification,
+   derivative works, or commercial arrangements), contact Licensor via GitHub
+   or Discord: @neptnium.
+
+BeamNG.drive and BeamMP are the property of their respective owners; this
+project is not affiliated with or endorsed by either.
