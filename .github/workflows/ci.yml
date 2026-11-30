@@ -9,6 +9,7 @@ on:
 env:
   EXCLUDE_LIST: |
     README.md
+    installer/*
 
 jobs:
   build:
@@ -44,6 +45,7 @@ jobs:
       - name: Assemble package
         shell: bash
         run: |
+          echo "dev-${GITHUB_SHA::7}" > VERSION
           mkdir -p lib/mime lib/socket
           cp /tmp/luasocket/src/mime-*.so     lib/mime/core.so
           cp /tmp/luasocket/src/socket-*.so   lib/socket/core.so
@@ -112,6 +114,7 @@ jobs:
       - name: Assemble package
         run: |
           # serial/unix are Unix-only modules; Windows ships only mime + socket cores.
+          echo "dev-${GITHUB_SHA::7}" > VERSION
           mkdir -p lib/mime lib/socket
           cp /tmp/luasocket/src/mime-*.dll   lib/mime/core.dll
           cp /tmp/luasocket/src/socket-*.dll lib/socket/core.dll
