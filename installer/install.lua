@@ -386,13 +386,32 @@ local function main()
     if not hadPlugin then
         done = done .. " At the first start it creates configs/BeamVoice.toml: put your server key in it."
     end
-    return true, done
+    return true, done, not hadPlugin
 end
 
-local ok, success, message = pcall(main)
+local function banner(text, background)
+    print("\27[1m\27[38;5;16m\27[48;5;" .. background .. "m  " .. text .. "  \27[0m")
+end
+
+local ok, success, message, fresh = pcall(main)
 if not ok then
     success, message = false, "Unexpected error: " .. tostring(success)
 end
 if type(FS) == "table" then removeTree(WORK_DIR) end
-if not opts.quiet then log(message) end
+
+if not opts.quiet then
+    if success then
+        log(message)
+        print("")
+        banner("DONE! Now type  :exit  and press Enter, then restart your server", 46)
+        if fresh then
+            banner("After the restart, put your key in configs/BeamVoice.toml and save", 226)
+        end
+    else
+        log("\27[38;5;196m" .. message .. "\27[0m")
+        print("")
+        banner("Type  :exit  and press Enter to leave the Lua console", 226)
+    end
+    print("")
+end
 return success, message
