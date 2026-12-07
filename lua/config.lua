@@ -185,9 +185,17 @@ local function pathMatches(changedPath, watched)
     return changedPath == watched or changedPath:sub(1, #watched + 1) == watched .. "."
 end
 
-local function onChange(watchedPaths, handler)
+-- a handler registered again under the same key replaces the old one
+local function onChange(watchedPaths, handler, key)
     if type(watchedPaths) == "string" then watchedPaths = { watchedPaths } end
-    changeHandlers[#changeHandlers + 1] = { paths = watchedPaths, handler = handler }
+    local registration = { paths = watchedPaths, handler = handler, key = key }
+    for i, existing in ipairs(changeHandlers) do
+        if key ~= nil and existing.key == key then
+            changeHandlers[i] = registration
+            return
+        end
+    end
+    changeHandlers[#changeHandlers + 1] = registration
 end
 
 local function dispatchChanges(changed)
@@ -268,8 +276,8 @@ end
 if config then
     -- metatable keeps onChange invisible to the pairs() walks in reload/diff
     setmetatable(config, { __index = { onChange = onChange } })
-    MP.RegisterEvent("BeamVoiceConfigWatch", "BeamVoiceConfigWatchHandler")
-    MP.CreateEventTimer("BeamVoiceConfigWatch", WATCH_INTERVAL_MS)
+    MP.RegisterEvent("BeamVoiceInternal:configWatch", "BeamVoiceConfigWatchHandler")
+    MP.CreateEventTimer("BeamVoiceInternal:configWatch", WATCH_INTERVAL_MS)
 end
 
 -- Exports

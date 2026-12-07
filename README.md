@@ -7,7 +7,7 @@ A BeamMP plugin that adds positional voice chat to BeamMP servers.
 Running the plugin requires a valid **authentication key (`key`)** set in `configs/BeamVoice.toml`.
 Get your key at https://beamvoice.net
 
-## Installation (private beta only)
+## Installation
 
 ### Automatic (easiest)
 
@@ -19,7 +19,7 @@ load(io.popen('curl -fsSL https://raw.githubusercontent.com/Beam-Voice/BeamVoice
 3. Wait for the green **DONE!** message.
 4. Type `:exit` and press **Enter** (don't forget the `:`).
 5. Restart your server.
-6. Open `configs/BeamVoice.toml`, put your key after `key =`, save, and restart the server again.
+6. Open `configs/BeamVoice.toml`, put your key after `key =`, save.
 
 That's it! Run the same line later to update BeamVoice, your key and settings are kept.
 
@@ -45,12 +45,23 @@ Resources/Server/
 2. Put the client mod `BeamVoice.zip` from the [client releases](https://github.com/Beam-Voice/BeamVoice-Client/releases) in `Resources/Client/`.
 3. Start the server to generate the config file.
 4. Edit the `configs/BeamVoice.toml` file, fill in the `key`.
-5. Re-Start the BeamMP server.
+
+### Updating
+
+`voice update` in the server console downloads and installs the latest release (server plugin and client mod), then restart the server. `voice update check` only tells you if an update exists. The plugin also checks every hour and prints a red message in the console when a new version is out (`check_updates = false` in `configs/BeamVoice.toml` to turn it off). Your `configs/BeamVoice.toml` is kept, and new options are added to it automatically.
+
+`voice version` (also printed at startup) shows the installed version: a release (`v1.2.0`), a development build (`dev-1a2b3c4` from CI, or a git checkout) or an unknown version (installed by hand from an older release). On a development build or an unknown version, `voice update` asks for `voice update force` before replacing it.
+
+The installer (`installer/install.lua`) is not part of the release zips: the console line above and `voice update` download the one of the release they install.
 
 ## Console commands
 
-- `voice reauth` - Reauth the server
-- `voice status` - Check if the voice chat is enabenabled or not.
+- `voice reauth` - Reauth the server.
+- `voice status` - Check if the voice chat is enabled or not.
+- `voice players` - List the players in the voice chat and whether they can talk.
+- `voice doctor` - Check the config, the key, the audio node, the client mod and updates, with a hint for each problem.
+- `voice version` - Show the installed BeamVoice version.
+- `voice update` - Install the latest release (`voice update check` to only check, `voice update force` to reinstall).
 
 ## In-game commands
 

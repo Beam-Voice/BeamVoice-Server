@@ -2,7 +2,7 @@ local timeoutCounter = 0
 
 local function setTimeout(milliseconds, callback)
     timeoutCounter = timeoutCounter + 1
-    local eventName = "BeamVoice_setTimeout_" .. timeoutCounter
+    local eventName = "BeamVoiceInternal:timeout:" .. timeoutCounter
     local handlerName = "BeamVoice_setTimeoutHandler_" .. timeoutCounter
 
     _G[handlerName] = function()

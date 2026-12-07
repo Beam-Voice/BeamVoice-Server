@@ -10,6 +10,10 @@ local M = {}
 local authServers = { "auth1.beamvoice.net", "auth2.beamvoice.net", "auth3.beamvoice.net" }
 local authToken = nil
 local serverInfos = nil
+local nodeFeatures = {} -- features announced by the audio node on its last /auth
+local lastFailure = nil -- why the last auth failed, for voice doctor
+local lastAuthAt = 0
+local radioSfxValues = { "off", "talkie", "police", "cb", "race" }
 
 local tokenSchema = {
     http_url = "string",
@@ -20,6 +24,7 @@ local tokenSchema = {
     audio_channels = "number",
     audio_effects = "?boolean",
     doppler_scale = "?number",
+    radio_sfx = "?string",
     theme = "?table",
     iat = "number"
 }
@@ -45,6 +50,19 @@ local function readScaleOption(section, sectionName, key)
         return 1
     end
     return value
+end
+
+local function readEnumOption(section, sectionName, key, allowed, default)
+    local value = section and section[key]
+    if value == nil then return default end
+
+    if type(value) == "string" then
+        for _, option in ipairs(allowed) do
+            if value == option then return value end
+        end
+    end
+    logger.warning("Invalid '" .. sectionName .. "." .. key .. "' value in the config file: expected one of \"" .. table.concat(allowed, "\", \"") .. "\", got " .. tostring(value) .. ". Defaulting to \"" .. default .. "\".")
+    return default
 end
 
 local function isValidUUIDv4(uuid)
@@ -128,12 +146,15 @@ local function getAuthServer()
 end
 
 -- Functions
+-- the second result tells whether trying again later can help
 local function auth(serverKey)
     logger.info("Authenticating with Beam Voice service...")
+    lastAuthAt = socket.gettime()
     local usedAuthServer = getAuthServer()
     if not usedAuthServer then
-        logger.error(logger.format("Failed to find a valid auth server. Please check your network connection and try again. Shutting down the plugin...", "red"))
-        return false
+        logger.error(logger.format("Failed to find a valid auth server. Please check your network connection and try again.", "red"))
+        lastFailure = "no auth server answered, check the internet connection of this server"
+        return false, true
     end
 
     local serversPing = pingServers(getServersToPing(usedAuthServer))
@@ -143,19 +164,23 @@ local function auth(serverKey)
         ["Authorization"] = "Bearer " .. serverKey
     }
 
-    if (not config.distance or not config.distance.min or not config.distance.max or config.distance.min < 0 or config.distance.max <= config.distance.min) then
+    local distance = config.distance
+    if type(distance) ~= "table" or type(distance.min) ~= "number" or type(distance.max) ~= "number" or distance.min < 0 or distance.max <= distance.min then
         logger.error(logger.format("Invalid distance configuration. Please check your config file.", "red"))
+        lastFailure = "invalid distance.min or distance.max in configs/BeamVoice.toml"
         return false
     end
     local enableAudioEffects = readBoolOption(config.audio, "audio", "enable_effects")
     local hideDistance = readBoolOption(config.distance, "distance", "hide_distance")
     local dopplerScale = readScaleOption(config.audio, "audio", "doppler_scale")
+    local radioSfx = readEnumOption(config.audio, "audio", "radio_sfx", radioSfxValues, "off")
 
     local success, response, code = http.post("http://" .. usedAuthServer .. "/auth", headers, {
         min_distance = config.distance.min, max_distance = config.distance.max,
         enable_audio_effects = enableAudioEffects,
         hide_distance = hideDistance,
         doppler_scale = dopplerScale,
+        radio_sfx = radioSfx,
         servers_ping = serversPing
     })
     if success and type(response) == "table" and jwt.isValid(response.token) then
@@ -163,16 +188,21 @@ local function auth(serverKey)
         local validPayload, payloadErr = schemaUtils.validateObject(payload, tokenSchema)
         if not validPayload then
             logger.error(logger.format("Authentication failed: invalid token payload (" .. tostring(payloadErr) .. ").", "red"))
+            lastFailure = "the auth server sent an invalid token (" .. tostring(payloadErr) .. "), update BeamVoice with voice update"
             return false
         end
 
         if enableAudioEffects and payload.audio_effects == false then
             logger.warning(logger.format("Audio effects are enabled in your config, but your server key is not eligible for them. They will stay disabled.", "yellow"))
         end
+        if radioSfx ~= "off" and payload.radio_sfx == nil then
+            logger.warning(logger.format("Radio sounds are set in your config, but your server key is not eligible for them. They will stay disabled.", "yellow"))
+        end
 
         logger.info("Authentication successful, connected to: " .. logger.format(payload.url, "purple"))
         authToken = response.token
         serverInfos = payload
+        lastFailure = nil
         return true
     else
         if type(response) == "string" then
@@ -182,7 +212,28 @@ local function auth(serverKey)
         else
             logger.error("Authentication failed " .. logger.format("unknown error (" .. code .. ")", "red"))
         end
-        return false
+        local message = type(response) == "table" and response.error or response
+        if type(code) ~= "number" then
+            lastFailure = "no answer from the auth server (" .. tostring(code) .. ")"
+        elseif code == 200 or type(message) ~= "string" then
+            lastFailure = "unexpected answer from the auth server (HTTP " .. code .. ")"
+        elseif code >= 500 then
+            lastFailure = "the auth server failed: " .. message .. " (HTTP " .. code .. ")"
+        elseif code == 400 then
+            lastFailure = "the auth server refused the config: " .. message .. " (HTTP 400), fix it in configs/BeamVoice.toml"
+        else
+            lastFailure = "the auth server refused the key: " .. message .. " (HTTP " .. code .. "), check it on https://beamvoice.net"
+        end
+        -- a refused key or config stays refused
+        return false, type(code) ~= "number" or code >= 500
+    end
+end
+
+local function setNodeFeatures(features)
+    nodeFeatures = {}
+    if type(features) ~= "table" then return end
+    for _, feature in ipairs(features) do
+        if type(feature) == "string" then nodeFeatures[feature] = true end
     end
 end
 
@@ -190,7 +241,11 @@ end
 M.auth = auth
 M.getToken = function() return authToken end
 M.getServerInfos = function() return serverInfos end
+M.getLastFailure = function() return lastFailure, lastAuthAt end
+M.setNodeFeatures = setNodeFeatures
+M.hasFeature = function(feature) return nodeFeatures[feature] == true end
 
 M.isValidUUIDv4 = isValidUUIDv4
+M.radioSfxValues = radioSfxValues
 
 return M

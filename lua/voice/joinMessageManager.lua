@@ -8,18 +8,7 @@ local function init()
     MP.RegisterEvent("onPlayerJoin", "BeamVoiceJoinMessageJoinHandler")
 end
 
--- Event Handlers
-function BeamVoiceJoinDialogHandler(player_id, interaction_id)
-    if audioManager.isPlayerAuthenticated(player_id) then return end
-
-    local success, token = audioManager.authPlayer(player_id)
-    if success then
-        MP.SendChatMessage(player_id, messagePrefix .. "You just joined the voice chat !")
-        MP.TriggerClientEvent(player_id, "BeamVoice_openLink", "https://audio.beamvoice.net/?token=" .. token)
-    end
-end
-
-function BeamVoiceJoinMessageJoinHandler(player_id)
+local function sendDialog(player_id)
     MP.TriggerClientEventJson(player_id, "BeamVoice_openDialog", {
         title = "This server uses BeamVoice!",
         body = "This server uses BeamVoice, an in-game proximity voice chat. Hear and talk to other players as you drive near them. Want to join?",
@@ -38,7 +27,17 @@ function BeamVoiceJoinMessageJoinHandler(player_id)
     })
 end
 
+-- Event Handlers
+function BeamVoiceJoinDialogHandler(player_id)
+    audioManager.requestJoin(player_id)
+end
+
+function BeamVoiceJoinMessageJoinHandler(player_id)
+    sendDialog(player_id)
+end
+
 -- Exports
 M.init = init
+M.sendDialog = sendDialog
 
 return M

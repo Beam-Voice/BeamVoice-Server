@@ -1,6 +1,7 @@
 # This is the BeamVoice config file.
 key = "change-me" # Your BeamVoice key. You can get one at https://beamvoice.net
 debug = false
+check_updates = true # Check for a new BeamVoice version every hour and warn in the console
 
 [distance]
 min = 30 # Distance at which the volume starts to fade
@@ -8,8 +9,13 @@ max = 100 # Distance at which you stop hearing others
 hide_distance = false # Whether to hide the distance or not in the website page
 
 [audio]
-enable_effects = false # Whether to enable the environmental audio effects (doppler, reverb, occlusion). Only available with an eligible key
+enable_effects = false # Whether to enable the environmental audio effects (doppler, reverb, underwater). Only available with an eligible key
 doppler_scale = 1.0 # Multiplier on the Doppler effect intensity (0 to 10). 1.0 = the default tuning, 0 = no pitch shift at all, higher values exaggerate the effect. Needs enable_effects to be active
+radio_sfx = "off" # Radio sounds in group chat when a member starts and stops talking: "off", "talkie", "police", "cb" or "race". Only available with an eligible key (the same keys as the audio effects), works even if enable_effects is false
 
 [nametags]
 speaking_colors = true # Whether player nametags get colored while they are speaking (green = proximity, blue = group)
+
+[api]
+speaking_state = false # Let other server plugins see who is talking (isSpeaking, speakingChanged). Off by default for privacy
+voice_keys = false # Let other server plugins see BeamVoice key presses (push to talk, mute). Off by default for privacy

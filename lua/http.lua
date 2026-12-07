@@ -3,6 +3,8 @@ local M = {}
 local http = require("libs.socket.http")
 local ltn12 = require("libs.ltn12")
 
+http.TIMEOUT = 5 -- default is 60s
+
 -- Header
 local function enum(tbl)
     return setmetatable({}, {
